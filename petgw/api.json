@@ -356,14 +356,14 @@
       "type": "object",
       "properties": {
         "type": {
-          "$ref": "#/definitions/PetType"
+          "$ref": "#/definitions/type"
         },
         "price": {
           "type": "number"
         }
       }
     },
-    "PetType": {
+    "type": {
       "type": "string",
       "enum": [
         "dog",
