@@ -77,7 +77,16 @@ resource "aws_lambda_permission" "apigw" {
 
 resource "aws_api_gateway_deployment" "pet_api_deployment" {
   rest_api_id = aws_api_gateway_rest_api.pet_api.id
-  depends_on  = [aws_lambda_function.pet_lambda]
+  depends_on  = [
+    aws_lambda_function.pet_lambda,
+    aws_api_gateway_account.pet_api_account,
+    aws_iam_role.cloudwatch,
+    aws_api_gateway_method.delete_pet,
+    aws_api_gateway_method.get_pet,
+    aws_api_gateway_method.get_pets,
+    aws_api_gateway_method.post_pets,
+    aws_api_gateway_method.put_pet
+  ]
 }
 
 resource "aws_api_gateway_stage" "pets_api_stage" {
