@@ -9,3 +9,7 @@ variable "lambda_function_name" {
   type        = string
   default     = "pet_lambda"
 }
+
+data "aws_region" "current_region" {
+  
+}

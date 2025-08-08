@@ -104,6 +104,16 @@ resource "aws_api_gateway_stage" "pets_api_stage" {
   xray_tracing_enabled = true
 }
 
+resource "aws_api_gateway_authorizer" "pets_api_authorizer" {
+  name = "PetsAdminsAuthorizer"
+  rest_api_id = aws_api_gateway_rest_api.pet_api.id
+  type = "COGNITO_USER_POOLS"
+  provider_arns = [aws_cognito_user_pool.pets-admins.arn]
+  identity_source = "method.request.header.Authorization"
+  authorizer_uri = "arn:aws:apigateway:${data.aws_region.current_region.name}:cognito:action/Authorize"
+  authorizer_result_ttl_in_seconds = 300
+  
+}
 #
 # API Gateway resources and methods for pets
 #
@@ -119,7 +129,8 @@ resource "aws_api_gateway_method" "post_pets" {
   rest_api_id   = aws_api_gateway_rest_api.pet_api.id
   resource_id   = aws_api_gateway_resource.pets.id
   http_method   = "POST"
-  authorization = "NONE"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.pets_api_authorizer.id
 }
 resource "aws_api_gateway_integration" "post_pets_integration" {
   rest_api_id             = aws_api_gateway_rest_api.pet_api.id
@@ -171,10 +182,11 @@ resource "aws_api_gateway_method" "put_pet" {
   rest_api_id   = aws_api_gateway_rest_api.pet_api.id
   resource_id   = aws_api_gateway_resource.pet.id
   http_method   = "PUT"
-  authorization = "NONE"
   request_parameters = {
     "method.request.querystring.param" = true
   }
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.pets_api_authorizer.id
 }
 resource "aws_api_gateway_integration" "put_pet_integration" {
   rest_api_id             = aws_api_gateway_rest_api.pet_api.id
@@ -192,7 +204,8 @@ resource "aws_api_gateway_method" "delete_pet" {
   rest_api_id   = aws_api_gateway_rest_api.pet_api.id
   resource_id   = aws_api_gateway_resource.pet.id
   http_method   = "DELETE"
-  authorization = "NONE"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.pets_api_authorizer.id
 }
 resource "aws_api_gateway_integration" "delete_pet_integration" {
   rest_api_id             = aws_api_gateway_rest_api.pet_api.id
