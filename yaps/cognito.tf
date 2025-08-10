@@ -23,10 +23,10 @@ resource "aws_cognito_user_pool" "pets-admins" {
   # Password policy
   password_policy {
     minimum_length    = 8
-    require_lowercase = false
-    require_numbers   = false
-    require_symbols   = false
-    require_uppercase = false
+    require_lowercase = true
+    require_numbers   = true
+    require_symbols   = true
+    require_uppercase = true
   }
 
   # Account recovery using email only
@@ -53,54 +53,17 @@ resource "aws_cognito_user_pool_domain" "pets-admins" {
   user_pool_id = aws_cognito_user_pool.pets-admins.id
 
 }
-
-output "login_url" {
-  value = "https://${aws_cognito_user_pool_domain.pets-admins.domain}.auth.us-east-1.amazoncognito.com/login?client_id=${aws_cognito_user_pool_client.pets-admins-client.id}&response_type=code&redirect_uri=https://www.google.com"
-}
-
-
-# # IAM role for Cognito to send SNS messages
-# resource "aws_iam_role" "cognito_sns_role" {
-#   name = "cognito_sns_role"
-#   assume_role_policy = jsonencode({
-#     Version = "2012-10-17"
-#     Statement = [
-#       {
-#         Action = "sts:AssumeRole"
-#         Effect = "Allow"
-#         Principal = {
-#           Service = "cognito-idp.amazonaws.com"
-#         }
-#       }
-#     ]
-#   })
-# }
-
-# # SNS topic for user pool
-# resource "aws_sns_topic" "pets-admins-topic" {
-#   name = "pets-admins-topic"
-# }
-
-# # SNS configuration for user pool
-# resource "aws_cognito_user_pool_sns_configuration" "pets-admins-sns" {
-#   user_pool_id   = aws_cognito_user_pool.pets-admins.id
-#   external_id    = "pets-admins-sns"
-#   sns_caller_arn = aws_iam_role.cognito_sns_role.arn
-#   sns_topic_arn  = aws_sns_topic.pets-admins-topic.arn
-#   sns_region     = "us-east-1"
-# }
-
 resource "aws_cognito_user_pool_client" "pets-admins-client" {
   name            = "pets-admins-client"
   user_pool_id    = aws_cognito_user_pool.pets-admins.id
   generate_secret = false
   
     # Required for hosted UI
-  allowed_oauth_flows                 = ["code"]
-  allowed_oauth_scopes                = ["openid"]
-  allowed_oauth_flows_user_pool_client = true
-  callback_urls                       = ["https://www.google.com"]
-  supported_identity_providers        = ["COGNITO"]
+  allowed_oauth_flows                   = ["code"]
+  allowed_oauth_scopes                  = ["openid",]
+  allowed_oauth_flows_user_pool_client  = true
+  callback_urls                         = ["https://www.google.com"]
+  supported_identity_providers          = ["COGNITO"]
 
   explicit_auth_flows = [
     "ALLOW_USER_SRP_AUTH",
@@ -109,13 +72,12 @@ resource "aws_cognito_user_pool_client" "pets-admins-client" {
   ]
 
   # Token validity settings
-  access_token_validity  = 60    # minutes
-  id_token_validity     = 60    # minutes
-  refresh_token_validity = 30   # days
-
+  access_token_validity   = 1
+  id_token_validity       = 1
+  refresh_token_validity  = 30
   token_validity_units {
-    access_token  = "minutes"
-    id_token      = "minutes"
+    access_token  = "days"
+    id_token      = "days"
     refresh_token = "days"
   }
 
@@ -143,16 +105,24 @@ resource "aws_cognito_identity_pool" "pets-admins-identity-pool" {
   }
 }
 
+data "env_variable" "admin_user_email" {
+  name = "PETS_ADMIN_USER_EMAIL"
+}
+
+data "env_variable" "admin_user_password" {
+  name = "PETS_ADMIN_USER_PASSWORD"
+}
+
 resource "aws_cognito_user" "pets-admins-user" {
   user_pool_id = aws_cognito_user_pool.pets-admins.id
-  username     = "artupior@gmail.com"
+  username     = data.env_variable.admin_user_email.value
   attributes = {
-    email        = "artupior@gmail.com"
+    email        = data.env_variable.admin_user_email.value
   }
-  password             = "DupaJas123!"
+  password             = data.env_variable.admin_user_password.value
   force_alias_creation = false
   validation_data = {
-    "email"        = "artupior@gmail.com"
+    "email"        = data.env_variable.admin_user_email.value
   }
   # Do not require password change on first login
   lifecycle {

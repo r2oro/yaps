@@ -2,15 +2,6 @@
 # are used to create and update pets in the pet DynamoDB database.
 # Lambda is implemented as Python code.
 
-terraform {
-    required_providers {
-        aws = {
-        source  = "hashicorp/aws"
-        version = "~> 6.0"
-        }
-    }
-}
-
 resource "aws_dynamodb_table" "pets" {
   name         = var.pets_table_name
   billing_mode = "PAY_PER_REQUEST"

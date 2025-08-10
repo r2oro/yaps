@@ -119,7 +119,7 @@ resource "aws_api_gateway_authorizer" "pets_api_authorizer" {
   type = "COGNITO_USER_POOLS"
   provider_arns = [aws_cognito_user_pool.pets-admins.arn]
   identity_source = "method.request.header.Authorization"
-  authorizer_uri = "arn:aws:apigateway:${data.aws_region.current_region.name}:cognito:action/Authorize"
+  authorizer_uri = "arn:aws:apigateway:${data.aws_region.current_region.region}:cognito:action/Authorize"
   authorizer_result_ttl_in_seconds = 300
   
 }
