@@ -8,28 +8,32 @@ Yet Another Pet Store (YAPS) is a simple IaaC example of API running in AWS. Thi
 - Deployed on AWS for scalability and reliability.
 - Example of cloud-native application architecture.
 
-
+### Requirements
+- Terraform
+- AWS Account
+- jq
 ### Deployment to AWS
 Deploy the API to AWS using Terraform:
 
 ```bash
-cd infra
+export PETS_ADMIN_USER_EMAIL="your-email"
+export PETS_ADMIN_USER_PASSWORD="Passw0rd!"
+cd lambda_function
+zip ../lambda_function.zip lambda_function.py
+cd ../infra
 terraform init
 terraform apply -auto-approve
+./get_token.sh # To obatin bearer token
 ```
 
 
 ## API Endpoints
 
 - `GET /pets` - List all pets.
-- `POST /pets` - Add a new pet.
+- `POST /pets` - Add/update list of pets.
 - `GET /pets/{id}` - Get details of a specific pet.
-- `PUT /pets/{id}` - Update a pet's information.
+- `PUT /pets/{id}` - Create/update specific pet.
 - `DELETE /pets/{id}` - Remove a pet.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ## Acknowledgments
 
